@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+.vite/
+
+# Claude Code — pliki prywatne
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Sekrety — nigdy w repo
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+*.pfx

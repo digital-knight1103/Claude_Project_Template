@@ -1,0 +1,10 @@
+# Kto automatycznie dostaje PR do przeglądu. Wpisz prawdziwe loginy lub zespoły z GitHuba.
+*                       @twoja-firma/zespol-app
+/apps/backend/          @twoja-firma/backend
+/apps/frontend/         @twoja-firma/frontend
+/packages/shared/       @twoja-firma/backend @twoja-firma/frontend
+
+# Zmiany zasad bezpieczeństwa i konfiguracji agentów — zawsze lider techniczny
+/.claude/               @twoja-firma/tech-lead
+/.github/               @twoja-firma/tech-lead
+/AGENTS.md              @twoja-firma/tech-lead

@@ -1,10 +1,19 @@
-# Kto automatycznie dostaje PR do przeglądu. Wpisz prawdziwe loginy lub zespoły z GitHuba.
-*                       @twoja-firma/zespol-app
-/apps/backend/          @twoja-firma/backend
-/apps/frontend/         @twoja-firma/frontend
-/packages/shared/       @twoja-firma/backend @twoja-firma/frontend
+# Kto automatycznie dostaje PR do przeglądu. Ostatnia pasująca reguła wygrywa.
+# Projekt z szablonu: `pnpm init:project` ustawia tu właściciela. W organizacji używaj zespołów, np.:
+#   /apps/backend/   @twoja-firma/backend
+#   /apps/frontend/  @twoja-firma/frontend
+#   /infra/          @twoja-firma/platforma
 
-# Zmiany zasad bezpieczeństwa i konfiguracji agentów — zawsze lider techniczny
-/.claude/               @twoja-firma/tech-lead
-/.github/               @twoja-firma/tech-lead
-/AGENTS.md              @twoja-firma/tech-lead
+*                         @digital-knight1103
+
+# Bezpieczeństwo, CI/CD, infrastruktura i zasady dla AI — zawsze lider techniczny.
+/.claude/                 @digital-knight1103
+/.github/                 @digital-knight1103
+/infra/                   @digital-knight1103
+/Dockerfile               @digital-knight1103
+/AGENTS.md                @digital-knight1103
+/CLAUDE.md                @digital-knight1103
+/pnpm-workspace.yaml      @digital-knight1103
+/apps/backend/src/auth/   @digital-knight1103
+/apps/backend/drizzle/    @digital-knight1103
+/SECURITY.md              @digital-knight1103

@@ -1,0 +1,23 @@
+name: Nowa funkcja
+description: Pomysł na zmianę lub nową możliwość
+labels: [needs-triage]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Jaki problem rozwiązujemy?
+      description: Kto ma problem i dlaczego to ważne. Bez rozwiązania — samo „co boli”.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Jak poznamy, że jest dobrze?
+      description: Kryteria akceptacji.
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Dane i uprawnienia
+      description: Jakie dane (osobowe?) będą przetwarzane i kto ma mieć do nich dostęp.

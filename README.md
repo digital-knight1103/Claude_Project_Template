@@ -1,155 +1,78 @@
-# Claude Project Template — start pracy z Claude Code
+# Szablon projektu: TypeScript + Azure + Claude Code
 
-Monorepo w TypeScript (Fastify + React + Fluent UI) przygotowane do pracy zespołowej z Claude Code.
-Zasady dla AI, zabezpieczenia, review i flow pracy są już skonfigurowane — po sklonowaniu
-i kilku krokach poniżej możesz zaczynać.
+**Gotowy punkt startowy dla każdej nowej aplikacji wewnętrznej firmy.** Logowanie kontem firmowym, baza bez haseł,
+automatyczne kontrole jakości i bezpieczeństwa, wdrożenie na Azure i zasady, dzięki którym Claude Code pisze kod
+tak samo jak zespół — i nie może zrobić nic niebezpiecznego. Zgodny z wymaganiami NIS2 / ustawy o KSC w części technicznej.
 
-> Pełne wyjaśnienie „co jest do czego i dlaczego tak”: dokument **Instrukcja: struktura projektu z Claude Code**
-> (link u lidera technicznego) oraz komentarze w plikach `.claude/`.
+> **Pierwszy raz tutaj?** Przeczytaj **[Instrukcję](docs/INSTRUKCJA.md)** — rozdział 1 zajmuje 2 minuty, a tabela w rozdziale 2 mówi, co dalej.
 
 ---
 
-## 1. Pierwsze uruchomienie (każdy programista, ~15 minut)
+## Zacznij tutaj
 
-### Wymagania
-| Narzędzie | Po co | Instalacja |
-|---|---|---|
-| Node.js 22+ | uruchamianie projektu | https://nodejs.org |
-| pnpm | menedżer pakietów | `corepack enable` |
-| Git | wersjonowanie | https://git-scm.com |
-| GitHub CLI (`gh`) | skille pracują na Issues i PR | `winget install GitHub.cli` / `brew install gh` |
-| Azure CLI (`az`) | logowanie do bazy bez hasła | `winget install Microsoft.AzureCLI` / `brew install azure-cli` |
-| `jq` | potrzebny hookom bezpieczeństwa | `winget install jqlang.jq` / `brew install jq` |
-| Claude Code | asystent AI | https://claude.com/product/claude-code |
+| Chcę…                                  | Idź do                                                                                                                           |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| zrozumieć, o co chodzi                 | [Instrukcja → W 2 minuty](docs/INSTRUKCJA.md#1-w-2-minuty)                                                                       |
+| założyć nowy projekt na tym szablonie  | [Instrukcja → Nowy projekt z szablonu](docs/INSTRUKCJA.md#5-nowy-projekt-z-szablonu)                                             |
+| uruchomić projekt na swoim komputerze  | [Instrukcja → Pierwsze uruchomienie](docs/INSTRUKCJA.md#6-pierwsze-uruchomienie-na-komputerze)                                   |
+| zobaczyć, jak wygląda praca z Claude   | [Instrukcja → Praca dzień po dniu](docs/INSTRUKCJA.md#7-praca-dzień-po-dniu--przykład-krok-po-kroku)                             |
+| wiedzieć, czego Claude nie może zrobić | [Instrukcja → Co Claude robi sam, o co pyta, czego nie zrobi](docs/INSTRUKCJA.md#8-co-claude-robi-sam-o-co-pyta-czego-nie-zrobi) |
+| skonfigurować GitHub i Azure           | [`docs/setup/`](docs/setup/)                                                                                                     |
+| sprawdzić zgodność z NIS2              | [`docs/security/nis2-mapowanie.md`](docs/security/nis2-mapowanie.md)                                                             |
+| rozwiązać problem                      | [Instrukcja → Gdy coś nie działa](docs/INSTRUKCJA.md#11-gdy-coś-nie-działa)                                                      |
 
-**Windows:** hooki to skrypty bash — pracuj w **WSL** albo uruchamiaj Claude Code z **Git Bash**.
+---
 
-### Kroki
+## Szybki start (programista)
+
 ```bash
-git clone <adres-tego-repo>
-cd <nazwa-repo>
-pnpm install                      # instaluje zależności i hook formatowania przy commicie
-chmod +x .claude/hooks/*.sh       # hooki bezpieczeństwa muszą być wykonywalne
-cp .env.example .env              # uzupełnij wartości (bez haseł — patrz komentarze w pliku)
-gh auth login                     # dostęp do Issues i PR
-az login                          # lokalny dostęp do bazy przez Entra ID
+pnpm install
+cp .env.example .env          # 3 identyfikatory Entra ID od lidera — to nie są sekrety
+pnpm db:up && pnpm db:migrate # lokalna baza w Dockerze
+pnpm dev                      # http://localhost:5173
+pnpm check                    # to samo, co CI: format, lint, typy, testy
+claude                        # potem: /ask-matt i opisz zadanie swoimi słowami
 ```
 
-Ustaw zmienną `GITHUB_TOKEN` (dla serwera MCP GitHub) w swoim profilu powłoki — **nie w repo**.
-
-### Pierwsze uruchomienie Claude Code
-```bash
-claude
-```
-1. Claude zapyta, czy ufasz temu folderowi → **Tak**.
-2. Zaproponuje instalację pluginu **mattpocock-skills** i serwerów MCP z `.mcp.json` → **zaakceptuj**.
-3. Sprawdź, że wszystko się załadowało:
-   - `/plugin` → widać `mattpocock-skills`
-   - `/hooks` → widać 3 hooki z `.claude/hooks/`
-   - `/permissions` → widać listy allow / ask / deny
-   - `/mcp` → widać `context7` i `github`
-4. Wpisz `/ask-matt` i opisz pierwsze zadanie swoimi słowami.
-
-> **Masz u siebie plugin Superpowers (albo inny zestaw skilli do flow pracy)?** Wyłącz go w tym projekcie:
-> `/plugin` → wybierz go → **Disable**. Superpowers robi to samo co skille Pococka (przesłuchanie, plan, TDD, review),
-> ale inaczej i sam się uruchamia — dwa zestawy naraz to dwa sprzeczne sposoby pracy i podwójny koszt kontekstu.
-> W tym repo jedynym flow jest Pocock.
+Nowy projekt z szablonu: **Use this template** na GitHubie, a potem `pnpm init:project --nazwa … --tytul "…" --repo … --wlasciciel @…`.
 
 ---
 
-## 2. Jak pracujemy
+## Co jest w środku
 
-### Każde zadanie tą samą drogą
+| Warstwa                 | Technologia                                                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Frontend                | React 19, Vite, **Fluent UI v9** (wygląd Microsoft 365), MSAL (logowanie Entra ID), TanStack Query                       |
+| Backend                 | Node.js 26, **Fastify 5**, **Drizzle** + PostgreSQL, zod (ten sam kontrakt co frontend)                                  |
+| Testy                   | Vitest — API na prawdziwym PostgreSQL w procesie, UI przez Testing Library, testy zabezpieczeń AI                        |
+| Praca z AI              | Claude Code: `AGENTS.md`, reguły per katalog, hooki bezpieczeństwa, sandbox, skille Matta Pococka (przypięte) + 3 własne |
+| Jakość i bezpieczeństwo | ESLint (ścisły), Prettier, secretlint, CodeQL, TruffleHog, zizmor, Grype, `pnpm audit`, Dependabot                       |
+| Azure                   | Container Apps w sieci prywatnej, PostgreSQL bez haseł, Key Vault, Log Analytics, wszystko w Bicep                       |
+| Wdrożenie               | GitHub Actions + OIDC (bez sekretów): staging automatycznie, produkcja po akceptacji                                     |
+
 ```
-pomysł ─► /grill-with-docs ─► (duże?) /to-spec ─► /to-tickets ─► /implement (ticket na sesję) ─► PR ─► /retro
-                              (małe?) ──────────────────────────► /implement ──────────────────► PR ─► /retro
+├── AGENTS.md              ← 15 twardych zasad dla AI
+├── apps/backend/          ← API (wzorzec: src/features/notes/)
+├── apps/frontend/         ← aplikacja w przeglądarce (wzorzec: src/features/notes/)
+├── packages/shared/       ← kontrakt API wspólny dla obu stron
+├── infra/                 ← infrastruktura Azure (Bicep)
+├── .claude/               ← ustawienia, hooki, reguły, skille i agenci dla Claude Code
+├── .github/               ← CI, review, Dependabot, ruleset, szablony PR i zgłoszeń
+├── docs/                  ← instrukcja, decyzje (ADR), bezpieczeństwo, konfiguracja
+└── scripts/               ← nowy projekt, konfiguracja GitHuba, wdrożenie
 ```
-
-| Skill | Kiedy | Co robi |
-|---|---|---|
-| `/ask-matt` | nie wiesz, od czego zacząć | mówi, którego skilla użyć i w jakiej kolejności |
-| `/grill-with-docs` | początek każdego zadania | przepytuje Cię, aż nie zostanie żadna otwarta decyzja; zapisuje słownik (`GLOSSARY.md`) i decyzje (`docs/adr/`) |
-| `/to-spec` | zadanie na więcej niż jedną sesję | zamienia ustalenia w specyfikację (issue na GitHubie) |
-| `/to-tickets` | po `/to-spec` | dzieli specyfikację na małe tickety z zależnościami |
-| `/implement` | budowa | robi ticket metodą TDD (`/tdd`) i kończy przeglądem (`/code-review`) |
-| `/diagnosing-bugs` | trudny błąd | najpierw test, który pokazuje błąd, potem przyczyna i poprawka |
-| `/code-review` | przed PR, w **nowej sesji** | sprawdza zgodność ze specyfikacją i ze standardami |
-| `/retro` | po zadaniu, przed `/clear` | proponuje zmiany zasad, testów, narzędzi, żeby błąd się nie powtórzył |
-| `/handoff` | przekazanie pracy komuś innemu | zapisuje stan pracy do pliku |
-| `/resolve-conflicts` | konflikt przy merge | łączy obie strony według ich celu (nasz skill) |
-
-### Trzy zasady, które robią największą różnicę
-1. **Jeden ticket = jedna sesja.** Między ticketami `/clear`.
-2. **Review zawsze w nowej sesji**, najlepiej innym modelem (`/model`). Model łatwo zgadza się z kodem, który sam napisał.
-3. **Błąd drugi raz → nowa zasada w `AGENTS.md`** (albo lepiej: test / reguła lintera). Trzeci raz tłumaczysz to samo → nowy skill.
-
-### Git
-- Gałąź na zadanie: `feat/…`, `fix/…`. Żyje 1–2 dni.
-- Commity: `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`.
-- Do `main` tylko przez PR (min. 1 akceptacja + zielone CI), squash merge.
-- Push, merge i usuwanie gałęzi robi człowiek — Claude ma to zablokowane.
 
 ---
 
-## 3. Struktura repo
+## Zasady, które robią największą różnicę
 
-```
-├── AGENTS.md                 ← zasady dla AI (czyta Claude i inne narzędzia)
-├── CLAUDE.md                 ← jedna linia: @AGENTS.md
-├── README.md                 ← ten plik
-├── .mcp.json                 ← MCP: Context7 (dokumentacja) + GitHub
-├── .env.example              ← wzór konfiguracji, bez haseł
-├── package.json              ← skrypty + lint-staged (formatowanie przy commicie)
-├── .husky/pre-commit
-├── .github/
-│   ├── CODEOWNERS            ← kto automatycznie dostaje PR
-│   ├── PULL_REQUEST_TEMPLATE.md
-│   ├── dependabot.yml        ← aktualizacje paczek raz w tygodniu
-│   └── workflows/
-│       ├── ci.yml            ← lint + typy + testy przy każdym PR
-│       └── claude-review.yml ← review Claude'a w komentarzach PR
-├── .claude/
-│   ├── settings.json         ← 🔒 uprawnienia allow/ask/deny, hooki, plugin Pococka
-│   ├── hooks/                ← 🔒 blokady: groźne komendy, sekrety, lockfile, migracje
-│   ├── rules/                ← zasady: security, backend, frontend, design, testing, git
-│   ├── skills/resolve-conflicts/
-│   └── agents/               ← security-auditor, design-reviewer (tylko odczyt)
-├── docs/agents/              ← konfiguracja skilli Pococka (issues, etykiety, słownik)
-├── apps/
-│   ├── backend/              ← Fastify + Drizzle
-│   └── frontend/             ← React + Vite + Fluent UI
-└── packages/shared/          ← wspólne typy i schematy zod
-```
-
-Twoje prywatne preferencje dla Claude'a wpisz w `CLAUDE.local.md` (jest w `.gitignore`).
+1. **Jedno zadanie = jedna sesja Claude.** Między zadaniami `/clear`.
+2. **Najpierw test, potem kod.** Błąd naprawiamy od testu, który go pokazuje.
+3. **Review w nowej sesji** (najlepiej innym modelem) — potem człowiek.
+4. **Do `main` tylko przez PR**: zielone CI + akceptacja. Push, merge i wdrożenie na produkcję robi człowiek.
+5. **Ten sam błąd drugi raz → nowa zasada**, najlepiej jako test albo hook.
 
 ---
 
-## 4. Bezpieczeństwo w skrócie
-
-- **Zero haseł w repo.** Sekrety: Azure Key Vault. Baza: Managed Identity (lokalnie `az login`).
-- **Logowanie: Entra ID** (konto firmowe). Nie piszemy własnego logowania.
-- **Claude nie może:** czytać `.env` ani kluczy, używać `sudo`, `rm -rf`, `curl`, robić force push,
-  `reset --hard`, `branch -D`, edytować lockfile'a, migracji ani własnych zasad bezpieczeństwa.
-- **Claude pyta przed:** push, instalacją paczek, migracją, utworzeniem PR.
-- Po każdym zapisie pliku hook szuka wpisanych sekretów i zatrzymuje Claude'a, jeśli coś znajdzie.
-
----
-
-## 5. Jednorazowa konfiguracja repo (lider techniczny)
-
-**GitHub**
-- [ ] Settings → General → **Template repository** (jeśli to repo ma być szablonem kolejnych projektów)
-- [ ] Settings → Rules → ochrona `main`: PR wymagany, min. 1 akceptacja, wymagany status `CI / check`, squash merge
-- [ ] Settings → Code security: **secret scanning + push protection**, Dependabot alerts, **CodeQL (default setup)**
-- [ ] `.github/CODEOWNERS`: wpisz prawdziwe loginy / zespoły
-- [ ] Secrets → `ANTHROPIC_API_KEY` (dla automatycznego review w PR)
-- [ ] Etykiety dla `/triage`: `gh label create needs-triage; gh label create needs-info; gh label create ready-for-agent; gh label create ready-for-human` (`wontfix` jest domyślnie)
-
-**Azure (z administratorem)**
-- [ ] Rejestracja aplikacji w Entra ID (frontend + API) z rolami aplikacji
-- [ ] Azure Database for PostgreSQL: logowanie Entra ID, bez publicznego dostępu
-- [ ] Key Vault + Managed Identity aplikacji z dostępem tylko do jej sekretów
-
-**Kod startowy**
-- [ ] Pierwsze zadanie: `/grill-with-docs` → „szkielet aplikacji: Fastify + Drizzle + React + Fluent UI + MSAL wg AGENTS.md”
+Dokumentacja: [Instrukcja](docs/INSTRUKCJA.md) · [Jak wnosić zmiany](CONTRIBUTING.md) · [Bezpieczeństwo](SECURITY.md) ·
+[Decyzje (ADR)](docs/adr/) · [Infrastruktura](infra/README.md) · [Procedura incydentu](docs/runbooks/incydent.md)

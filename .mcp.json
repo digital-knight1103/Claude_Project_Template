@@ -4,12 +4,9 @@
       "type": "http",
       "url": "https://mcp.context7.com/mcp"
     },
-    "github": {
+    "microsoft-learn": {
       "type": "http",
-      "url": "https://api.githubcopilot.com/mcp/",
-      "headers": {
-        "Authorization": "Bearer ${GITHUB_TOKEN}"
-      }
+      "url": "https://learn.microsoft.com/api/mcp"
     }
   }
 }

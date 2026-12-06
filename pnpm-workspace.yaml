@@ -1,3 +1,21 @@
 packages:
-  - "apps/*"
-  - "packages/*"
+  - apps/*
+  - packages/*
+
+# --- Bezpieczeństwo łańcucha dostaw (NIS2: bezpieczeństwo łańcucha dostaw) ---
+# Pakiet musi mieć co najmniej 3 dni, zanim pnpm go zainstaluje.
+# Złośliwe wersje (np. robak Shai-Hulud w 2025 r.) były zwykle wykrywane i usuwane w ciągu godzin.
+minimumReleaseAge: 4320
+
+# Nie pozwalaj, żeby nowa wersja paczki miała słabsze pochodzenie (np. utrata provenance)
+# niż poprzednia. To typowy objaw przejętego konta maintainera.
+trustPolicy: no-downgrade
+
+# Zależności spoza rejestru npm (git, tarball z URL) są zablokowane w zależnościach pośrednich.
+blockExoticSubdeps: true
+
+# Skrypty instalacyjne (postinstall) są domyślnie zablokowane. Każdy wyjątek wpisujemy tu jawnie
+# i przechodzi przez code review (CODEOWNERS). true = może się zbudować, false = świadomie blokujemy.
+strictDepBuilds: true
+allowBuilds:
+  esbuild: true

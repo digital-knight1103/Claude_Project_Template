@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "disableBypassPermissionsMode": "disable",
+    "disableAutoMode": "disable",
+    "deny": [
+      "Read(~/.ssh/**)",
+      "Read(~/.azure/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.npmrc)",
+      "Read(**/.env)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Bash(git push --force *)",
+      "Bash(git push -f *)"
+    ]
+  },
+  "strictKnownMarketplaces": [
+    { "source": "github", "repo": "twoja-firma/*" },
+    { "source": "github", "repo": "mattpocock/skills" },
+    { "source": "skills-dir" }
+  ],
+  "requiredMinimumVersion": "2.1.324",
+  "cleanupPeriodDays": 30
+}

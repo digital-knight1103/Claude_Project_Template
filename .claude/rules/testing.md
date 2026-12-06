@@ -1,16 +1,18 @@
 ---
 paths:
-  - "**/*.test.ts"
-  - "**/*.test.tsx"
+  - '**/*.test.ts'
+  - '**/*.test.tsx'
+  - '**/test/**'
 ---
-# Testy
 
-- Vitest wszędzie. Test leży obok pliku: `orders.service.ts` → `orders.service.test.ts`.
-- Backend: testy serwisów + testy endpointów przez `app.inject()` z Fastify, na prawdziwej bazie testowej.
-- Frontend: Testing Library — testuj to, co widzi użytkownik (role, etykiety), nie wewnętrzny stan.
-- TDD: najpierw test (czerwony), potem kod (zielony), potem porządki.
-- Bug → najpierw test, który go pokazuje (trudny błąd: `/diagnosing-bugs`).
-- Nazwa testu opisuje zachowanie: `it("zwraca 404, gdy zamówienie nie istnieje")`.
-- Mockuj tylko granice: sieć, czas, zewnętrzne API. Nie mockuj tego, co testujesz.
-- Testuj też błędy i przypadki brzegowe: puste dane, brak uprawnień, cudzy rekord.
-- Nigdy nie usuwaj ani nie osłabiaj testu, żeby przeszedł.
+# Testy (Vitest)
+
+- TDD: najpierw test (czerwony), potem kod (zielony), potem porządki. Bug → najpierw test, który go pokazuje.
+- Backend: testy przez `app.inject()` na prawdziwym PostgreSQL w procesie (PGlite, `test/helpers.ts`) — z tymi samymi migracjami co produkcja.
+- Tokeny w testach: `createTestIssuer()` — lokalny klucz RSA zamiast Entra ID. Nigdy prawdziwe tokeny.
+- Każda nowa trasa ma testy: 401 bez tokenu, 400 dla złych danych, 404 dla cudzego rekordu (IDOR), ścieżka szczęśliwa.
+- Frontend: Testing Library — szukaj po roli i etykiecie (`getByRole('button', { name: … })`), nie po klasach i stanie.
+- Nazwa testu opisuje zachowanie po polsku: `it('zwraca 404, gdy notatka należy do innego użytkownika')`.
+- Mockuj tylko granice (sieć, czas, zewnętrzne API). Nie mockuj tego, co testujesz.
+- Przykładowe sekrety w testach składaj w runtime (`['AKIA', '…'].join('')`), żeby nie uruchamiać skanerów sekretów.
+- Nigdy nie usuwaj, nie pomijaj (`.skip`) i nie osłabiaj testu, żeby przeszedł.

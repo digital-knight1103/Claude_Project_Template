@@ -26,6 +26,12 @@ RUN pnpm --filter @app/frontend build \
 # ---------- runtime ----------
 FROM ${NODE_IMAGE} AS runtime
 
+# Łatki bezpieczeństwa systemu (np. OpenSSL) wychodzą częściej niż nowe wersje obrazu node —
+# bez tego skan obrazu (Grype w CI) blokuje build do czasu wydania nowego obrazu bazowego.
+RUN apt-get update \
+ && apt-get upgrade --yes --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
+
 # Menedżery pakietów nie są potrzebne w produkcji — to tylko dodatkowa powierzchnia ataku.
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
            /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack

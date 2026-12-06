@@ -1,0 +1,112 @@
+# Wdrożenie na Azure Container Apps. Obraz budowany RAZ i promowany: staging → production.
+# Logowanie do Azure przez OIDC (federacja tożsamości) — w GitHubie nie ma żadnego hasła ani klucza.
+# Production wymaga akceptacji w GitHub Environment „production” (NIS2: kontrolowana zmiana, ślad audytowy).
+#
+# Konfiguracja (docs/setup/azure.md):
+#   zmienne repo: DEPLOY_ENABLED=true, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, ACR_NAME (wspólny rejestr)
+#   w każdym environment (staging, production): AZURE_CLIENT_ID, RESOURCE_GROUP, APP_NAME, MIGRATION_JOB_NAME
+#   (wartości wypisuje scripts/deploy/deploy-infra.sh w wyniku „githubEnvironmentVariables”)
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build-image
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      image-tag: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Logowanie do Azure Container Registry (token Entra ID)
+        env:
+          ACR_NAME: ${{ vars.ACR_NAME }}
+        run: az acr login --name "$ACR_NAME"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          tags: ${{ vars.ACR_NAME }}.azurecr.io/app:${{ github.sha }}
+          # SBOM i provenance dołączone do obrazu (NIS2: wiemy, co jest w środku i skąd pochodzi).
+          sbom: true
+          provenance: mode=max
+
+  staging:
+    name: deploy-staging
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RESOURCE_GROUP: ${{ vars.RESOURCE_GROUP }}
+      APP_NAME: ${{ vars.APP_NAME }}
+      MIGRATION_JOB_NAME: ${{ vars.MIGRATION_JOB_NAME }}
+      IMAGE: ${{ vars.ACR_NAME }}.azurecr.io/app:${{ needs.build.outputs.image-tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Migracje bazy (Container Apps Job)
+        run: scripts/deploy/run-migrations.sh
+      - name: Nowa wersja aplikacji
+        run: az containerapp update --name "$APP_NAME" --resource-group "$RESOURCE_GROUP" --image "$IMAGE" --output none
+
+  production:
+    name: deploy-production
+    needs: [build, staging]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      RESOURCE_GROUP: ${{ vars.RESOURCE_GROUP }}
+      APP_NAME: ${{ vars.APP_NAME }}
+      MIGRATION_JOB_NAME: ${{ vars.MIGRATION_JOB_NAME }}
+      # Ten sam obraz (ten sam digest), który przeszedł staging — bez ponownego budowania.
+      IMAGE: ${{ vars.ACR_NAME }}.azurecr.io/app:${{ needs.build.outputs.image-tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Migracje bazy (Container Apps Job)
+        run: scripts/deploy/run-migrations.sh
+      - name: Nowa wersja aplikacji
+        run: az containerapp update --name "$APP_NAME" --resource-group "$RESOURCE_GROUP" --image "$IMAGE" --output none

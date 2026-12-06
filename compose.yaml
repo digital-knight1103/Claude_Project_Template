@@ -1,0 +1,22 @@
+# Lokalny PostgreSQL do developmentu (`pnpm db:up`). Tylko na Twoim komputerze:
+# port wystawiony wyłącznie na 127.0.0.1, logowanie bez hasła tylko z localhosta.
+# W Azure baza działa bez haseł (Entra ID + Managed Identity) i bez publicznego dostępu.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: app_dev
+      POSTGRES_USER: app
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U app -d app_dev']
+      interval: 5s
+      retries: 10
+
+volumes:
+  db-data:

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Zgłoszenie podatności bezpieczeństwa
+    url: https://github.com/digital-knight1103/Claude_Project_Template/security/advisories/new
+    about: Podatności zgłaszaj prywatnie (SECURITY.md), nigdy w publicznym issue.

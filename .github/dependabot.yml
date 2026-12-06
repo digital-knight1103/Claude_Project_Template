@@ -1,23 +1,53 @@
+# Aktualizacje raz w tygodniu, grupowane — kilka PR-ów tygodniowo zamiast dwudziestu dziennie.
+# `cooldown`: nowa wersja musi „odleżeć” 7 dni (14 dla major), zanim Dependabot ją zaproponuje —
+# złośliwe wydania są zwykle wykrywane i wycofywane wcześniej. Łatki bezpieczeństwa omijają cooldown.
 version: 2
 updates:
-  - package-ecosystem: "npm"
-    directory: "/"
+  - package-ecosystem: npm
+    directory: /
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Warsaw
+    cooldown:
+      default-days: 7
+      semver-major-days: 14
     open-pull-requests-limit: 5
+    versioning-strategy: increase
+    commit-message:
+      prefix: 'chore(deps)'
     groups:
       production:
-        dependency-type: "production"
-        update-types: ["minor", "patch"]
+        dependency-type: production
+        update-types: [minor, patch]
       development:
-        dependency-type: "development"
-        update-types: ["minor", "patch"]
+        dependency-type: development
+        update-types: [minor, patch]
 
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
-      interval: "weekly"
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Warsaw
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: 'ci(deps)'
     groups:
       actions:
-        patterns: ["*"]
+        patterns: ['*']
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Warsaw
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: 'build(deps)'

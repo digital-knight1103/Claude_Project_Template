@@ -1,51 +1,33 @@
-# Domain Docs
+# Dokumentacja domenowa
 
-How the engineering skills should consume this repo's domain documentation when exploring the codebase.
+Jak skille mają korzystać z dokumentacji domenowej tego repozytorium.
 
-## Before exploring, read these
+## Przed eksploracją kodu przeczytaj
 
-- **`GLOSSARY.md`** at the repo root, or
-- **`GLOSSARY-MAP.md`** at the repo root if it exists: it points at one `GLOSSARY.md` per context. Read each one relevant to the topic.
-- **`docs/adr/`**: read ADRs that touch the area you're about to work in. In multi-context repos, also check `src/<context>/docs/adr/` for context-scoped decisions.
+- **`GLOSSARY.md`** w katalogu głównym — słownik pojęć projektu,
+- **`docs/adr/`** — decyzje dotyczące obszaru, w którym pracujesz.
 
-If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
+Jeśli tych plików nie ma — **pracuj dalej bez komentarza**. Nie sugeruj ich tworzenia z góry: `/grill-with-docs` i `/domain-modeling`
+tworzą je wtedy, gdy pojęcie lub decyzja faktycznie zostaną ustalone.
 
-## File structure
+## Układ
 
-Single-context repo (most repos):
+Jeden kontekst (całe repo):
 
 ```
 /
 ├── GLOSSARY.md
 ├── docs/adr/
-│   ├── 0001-event-sourced-orders.md
-│   └── 0002-postgres-for-write-model.md
-└── src/
+│   ├── 0001-typescript-w-calym-repo.md
+│   └── ...
+└── apps/ packages/
 ```
 
-Multi-context repo (presence of `GLOSSARY-MAP.md` at the root):
+## Używaj słownictwa ze słownika
 
-```
-/
-├── GLOSSARY-MAP.md
-├── docs/adr/                          ← system-wide decisions
-└── src/
-    ├── ordering/
-    │   ├── GLOSSARY.md
-    │   └── docs/adr/                  ← context-specific decisions
-    └── billing/
-        ├── GLOSSARY.md
-        └── docs/adr/
-```
+Nazwy pojęć w issue, testach, propozycjach zmian — dokładnie jak w `GLOSSARY.md`. Brakuje pojęcia → albo wymyślasz język,
+którego projekt nie używa (zastanów się), albo to realna luka (zanotuj dla `/domain-modeling`).
 
-## Use the glossary's vocabulary
+## Sprzeczność z ADR — powiedz to wprost
 
-When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `GLOSSARY.md`. Don't drift to synonyms the glossary explicitly avoids.
-
-If the concept you need isn't in the glossary yet, that's a signal: either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
-
-## Flag ADR conflicts
-
-If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
-
-> _Contradicts ADR-0007 (event-sourced orders), but worth reopening because…_
+> _Sprzeczne z ADR-0003 (Container Apps), ale warto wrócić do tematu, bo…_

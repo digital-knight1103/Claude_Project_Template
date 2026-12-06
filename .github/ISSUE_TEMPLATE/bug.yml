@@ -1,0 +1,35 @@
+name: Błąd
+description: Coś działa inaczej, niż powinno
+labels: [needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Podatność bezpieczeństwa? Nie zgłaszaj jej tutaj** — patrz SECURITY.md.
+        Nie wklejaj haseł, tokenów ani danych osobowych.
+  - type: textarea
+    id: what
+    attributes:
+      label: Co się stało?
+      description: Co zrobiłeś, co się stało i czego się spodziewałeś.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Jak powtórzyć
+      placeholder: |
+        1. Otwórz…
+        2. Kliknij…
+        3. Widzę…
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Środowisko
+      placeholder: produkcja / staging / lokalnie, przeglądarka
+  - type: input
+    id: request-id
+    attributes:
+      label: Identyfikator zapytania (x-request-id), jeśli jest

@@ -1,36 +1,62 @@
+# Review od Claude na GitHubie (anthropics/claude-code-action).
+# Domyślnie WYŁĄCZONE. Włączenie: zmienna repo CLAUDE_REVIEW_ENABLED=true + dostawca modelu:
+#   - Anthropic API: sekret ANTHROPIC_API_KEY
+#   - Microsoft Foundry (dane zostają w tenancie Azure firmy): zmienne CLAUDE_PROVIDER=foundry,
+#     ANTHROPIC_FOUNDRY_RESOURCE, AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID (logowanie OIDC, bez sekretów)
+# Claude tylko komentuje. Nie ma prawa pushować kodu (contents: read) — decyzje podejmuje człowiek.
+# Celowo bez wyzwalacza issue_comment („@claude” w komentarzu): uruchamiałby workflow z uprawnieniami
+# na podstawie treści napisanej przez kogokolwiek (zizmor: dangerous-triggers). Pytania zadawaj w Claude Code lokalnie.
 name: Claude review
+
 on:
   pull_request:
-    types: [opened, synchronize, ready_for_review]
+    types: [opened, ready_for_review, reopened]
+
+permissions: {}
 
 jobs:
   review:
-    if: github.event.pull_request.draft == false
+    name: claude-review
+    # Tylko PR-y z tego repozytorium (nie z forków) i nie szkice.
+    if: >-
+      vars.CLAUDE_REVIEW_ENABLED == 'true' &&
+      github.event_name == 'pull_request' &&
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       pull-requests: write
       id-token: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 1
-
-      - uses: anthropics/claude-code-action@v1
+          persist-credentials: false
+      - name: Logowanie do Azure (Claude przez Microsoft Foundry)
+        if: vars.CLAUDE_PROVIDER == 'foundry'
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        env:
+          ANTHROPIC_FOUNDRY_RESOURCE: ${{ vars.ANTHROPIC_FOUNDRY_RESOURCE }}
+        with:
+          use_foundry: ${{ vars.CLAUDE_PROVIDER == 'foundry' && 'true' || 'false' }}
+          anthropic_api_key: ${{ vars.CLAUDE_PROVIDER != 'foundry' && secrets.ANTHROPIC_API_KEY || '' }}
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
 
-            Zrób review tego PR zgodnie z AGENTS.md i plikami w .claude/rules/.
-            Kolejność:
-            1. Czy PR robi to, co opisano w sekcji "Co" i "Dlaczego"?
-            2. Czy testy udowadniają, że działa (a nie tylko przechodzą)?
-            3. Bezpieczeństwo wg .claude/rules/security.md.
+            Zrób review tego PR zgodnie z AGENTS.md i plikami w .claude/rules/. Kolejność:
+            1. Czy PR robi to, co opisano w sekcjach „Co” i „Dlaczego”? Czy nie robi nic ponad to?
+            2. Czy testy udowadniają zachowanie (a nie tylko przechodzą)? Czy jest test IDOR dla nowych danych?
+            3. Bezpieczeństwo wg .claude/rules/security.md (logowanie, uprawnienia, wstrzyknięcia, sekrety, logi).
             4. Błędy, przypadki brzegowe, czytelność.
-            Pisz po polsku. Uwagi do konkretnych linii jako komentarze inline,
-            podsumowanie jednym komentarzem. Jeśli nie ma problemów — napisz to krótko.
-
+            Pisz po polsku, konkretnie. Uwagi do linii jako komentarze inline, podsumowanie jednym komentarzem.
+            Brak problemów → napisz to krótko. Nie chwal kodu ogólnikami.
           claude_args: |
             --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"

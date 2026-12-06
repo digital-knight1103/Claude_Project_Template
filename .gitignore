@@ -1,9 +1,11 @@
 node_modules/
 dist/
 coverage/
+*.tsbuildinfo
 .vite/
+.tmp-*/
 
-# Claude Code — pliki prywatne
+# Claude Code — pliki prywatne (nie commitujemy)
 CLAUDE.local.md
 .claude/settings.local.json
 
@@ -15,3 +17,12 @@ secrets/
 *.pem
 *.key
 *.pfx
+*.p12
+
+# System / edytory
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json

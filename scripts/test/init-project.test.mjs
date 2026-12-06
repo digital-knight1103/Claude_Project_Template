@@ -94,6 +94,12 @@ describe('pnpm init:project', () => {
     expect(validateOptions({ ...options, ...override }).join('\n')).toContain(flag);
   });
 
+  it('wymaga adresu bezpieczeństwa (--email)', () => {
+    const { email, ...bezEmaila } = options;
+    expect(email).toBeDefined();
+    expect(validateOptions(bezEmaila).join('\n')).toContain('--email');
+  });
+
   it('nie zmienia plików przy błędnych parametrach', async () => {
     const dir = copyOfTemplate();
     await expect(initProject(dir, { ...options, nazwa: 'ZŁA' })).rejects.toThrow('--nazwa');

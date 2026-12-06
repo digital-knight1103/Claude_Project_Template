@@ -24,18 +24,19 @@ prywatne zgłaszanie podatności, ruleset dla `main` (z `.github/rulesets/main.j
 
 ## 3. Zmienne
 
-| Zmienna                 | Poziom      | Wartość                                                                                  |
-| ----------------------- | ----------- | ---------------------------------------------------------------------------------------- |
-| `DEPLOY_ENABLED`        | repo        | `true` po skonfigurowaniu Azure                                                          |
-| `AZURE_TENANT_ID`       | repo        | ID tenanta Entra ID                                                                      |
-| `AZURE_SUBSCRIPTION_ID` | repo        | ID subskrypcji                                                                           |
-| `ACR_NAME`              | repo        | nazwa wspólnego rejestru (wynik `infra/registry.bicep`)                                  |
-| `AZURE_CLIENT_ID`       | environment | z wyniku `deploy-infra.sh` (tożsamość pipeline'u)                                        |
-| `RESOURCE_GROUP`        | environment | grupa zasobów środowiska                                                                 |
-| `APP_NAME`              | environment | z wyniku `deploy-infra.sh`                                                               |
-| `MIGRATION_JOB_NAME`    | environment | z wyniku `deploy-infra.sh`                                                               |
-| `CODE_SECURITY_ENABLED` | repo        | `true`, jeśli repo prywatne ma licencję GitHub Code Security (CodeQL, dependency review) |
-| `CLAUDE_REVIEW_ENABLED` | repo        | `true`, jeśli chcesz review Claude w PR (patrz niżej)                                    |
+| Zmienna                     | Poziom      | Wartość                                                                                  |
+| --------------------------- | ----------- | ---------------------------------------------------------------------------------------- |
+| `DEPLOY_ENABLED`            | repo        | `true` po skonfigurowaniu Azure                                                          |
+| `AZURE_TENANT_ID`           | repo        | ID tenanta Entra ID                                                                      |
+| `AZURE_SUBSCRIPTION_ID`     | repo        | ID subskrypcji                                                                           |
+| `ACR_NAME`                  | repo        | nazwa wspólnego rejestru (wynik `infra/registry.bicep`)                                  |
+| `AZURE_CLIENT_ID`           | environment | z wyniku `deploy-infra.sh` (tożsamość pipeline'u)                                        |
+| `RESOURCE_GROUP`            | environment | grupa zasobów środowiska                                                                 |
+| `APP_NAME`                  | environment | z wyniku `deploy-infra.sh`                                                               |
+| `MIGRATION_JOB_NAME`        | environment | z wyniku `deploy-infra.sh`                                                               |
+| `CODE_SECURITY_ENABLED`     | repo        | `true`, jeśli repo prywatne ma licencję GitHub Code Security (CodeQL, dependency review) |
+| `DEPENDENCY_REVIEW_ENABLED` | repo        | `true` po włączeniu Dependency graph (Settings → Advanced Security)                      |
+| `CLAUDE_REVIEW_ENABLED`     | repo        | `true`, jeśli chcesz review Claude w PR (patrz niżej)                                    |
 
 To są identyfikatory, nie sekrety — dlatego „Variables”, a nie „Secrets”. Logowanie do Azure odbywa się przez OIDC.
 
@@ -52,8 +53,9 @@ To są identyfikatory, nie sekrety — dlatego „Variables”, a nie „Secrets
 
 Workflow `.github/workflows/claude-review.yml` jest wyłączony, dopóki nie ustawisz `CLAUDE_REVIEW_ENABLED=true`. Wtedy:
 
-- przy otwarciu PR (nie szkicu, nie z forka) Claude zostawia komentarze do linii i podsumowanie,
-- komentarz `@claude …` w PR to pytanie na żądanie.
+- przy otwarciu PR (nie szkicu, nie z forka) Claude zostawia komentarze do linii i podsumowanie.
+
+Celowo nie ma trybu „`@claude` w komentarzu”: taki workflow startuje na podstawie tekstu, który może napisać każdy, kto widzi PR, a to znany wektor ataku na GitHub Actions. Pytania o kod zadajesz w Claude Code na swoim komputerze.
 
 Claude ma tylko prawo komentowania (bez pushowania kodu). Dostawca modelu:
 

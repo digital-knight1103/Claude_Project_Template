@@ -17,6 +17,12 @@ param location string = resourceGroup().location
 @allowed(['Standard', 'Premium'])
 param sku string = 'Standard'
 
+@description('''Dostęp do rejestru z internetu (nadal tylko z tokenem Entra ID — bez konta admina i bez anonimowego pobierania).
+Enabled: potrzebne, gdy obrazy pushują runnery hostowane przez GitHub (ich adresy IP się zmieniają).
+Disabled: wymaga sku Premium, private endpointu i self-hosted runnera w sieci firmy — zalecane, gdy to macie.''')
+@allowed(['Enabled', 'Disabled'])
+param publicNetworkAccess string = 'Enabled'
+
 param tags object = {}
 
 resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
@@ -30,7 +36,7 @@ resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
     // Tylko Entra ID: bez konta admina i bez anonimowego pobierania.
     adminUserEnabled: false
     anonymousPullEnabled: false
-    publicNetworkAccess: 'Enabled'
+    publicNetworkAccess: publicNetworkAccess
     zoneRedundancy: sku == 'Premium' ? 'Enabled' : 'Disabled'
   }
 }

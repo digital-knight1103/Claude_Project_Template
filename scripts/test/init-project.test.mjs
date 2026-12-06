@@ -86,6 +86,10 @@ describe('pnpm init:project', () => {
     [{ repo: 'bez-ukosnika' }, '--repo'],
     [{ wlasciciel: 'acme' }, '--wlasciciel'],
     [{ email: 'nie-email' }, '--email'],
+    [{ email: 'a@b@acme.pl' }, '--email'],
+    [{ email: 'security@acme' }, '--email'],
+    [{ email: 'security@acme.' }, '--email'],
+    [{ email: 'sec urity@acme.pl' }, '--email'],
   ])('odrzuca błędne parametry: %j', (override, flag) => {
     expect(validateOptions({ ...options, ...override }).join('\n')).toContain(flag);
   });

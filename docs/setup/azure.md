@@ -41,6 +41,8 @@ az deployment group create -g rg-<app>-shared -f infra/registry.bicep -p appName
 # Wynik: registryResourceId → do obu plików infra/main.*.bicepparam; registryName → zmienna GitHub ACR_NAME
 ```
 
+**Dostęp sieciowy do rejestru — świadomy kompromis.** Domyślnie rejestr jest osiągalny z internetu (`publicNetworkAccess=Enabled`), bo obrazy pushują runnery GitHuba o zmiennych adresach IP. Wejść da się wyłącznie z tokenem Entra ID: konto admina i anonimowe pobieranie są wyłączone, a Container Apps pobiera obraz przez Managed Identity. Gdy macie self-hosted runner w sieci firmy, przejdź na wariant w pełni prywatny: `-p sku=Premium publicNetworkAccess=Disabled` + private endpoint do VNetu. SonarCloud oznacza ustawienie domyślne jako „Security Hotspot” — po przeczytaniu tego akapitu oznacz je w SonarCloud jako przejrzane („Safe” z uzasadnieniem).
+
 ## 3. Infrastruktura środowiska — fundamenty
 
 Uzupełnij `infra/main.staging.bicepparam`, potem:

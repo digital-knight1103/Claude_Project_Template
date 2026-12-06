@@ -15,9 +15,9 @@ IMAGE="${2:-}"
 : "${RESOURCE_GROUP:?Ustaw RESOURCE_GROUP}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 
-if [ -z "$IMAGE" ]; then
+if [[ -z "$IMAGE" ]]; then
   APP=$(az containerapp list --resource-group "$RESOURCE_GROUP" --query "[0].name" --output tsv 2>/dev/null || true)
-  if [ -n "$APP" ]; then
+  if [[ -n "$APP" ]]; then
     IMAGE=$(az containerapp show --resource-group "$RESOURCE_GROUP" --name "$APP" \
       --query "properties.template.containers[0].image" --output tsv)
     echo "Zachowuję działający obraz: $IMAGE"

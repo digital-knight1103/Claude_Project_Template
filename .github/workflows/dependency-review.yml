@@ -1,6 +1,7 @@
 # Blokuje PR, który dodaje zależność ze znaną podatnością (wysoką lub krytyczną) albo z licencją copyleft.
-# Darmowe dla repozytoriów publicznych; dla prywatnych wymaga GitHub Code Security (CODE_SECURITY_ENABLED=true).
-# Bez licencji tę rolę pełni `pnpm audit` w ci.yml.
+# Wymaga włączonego Dependency graph (Settings → Advanced Security), dlatego jest bramkowany zmienną
+# DEPENDENCY_REVIEW_ENABLED=true. Repo prywatne dodatkowo potrzebuje licencji GitHub Code Security.
+# Dopóki jest wyłączony, tę rolę pełni `pnpm audit` w ci.yml.
 name: Dependency review
 
 on:
@@ -11,7 +12,7 @@ permissions: {}
 jobs:
   dependency-review:
     name: dependency-review
-    if: github.event.repository.visibility == 'public' || vars.CODE_SECURITY_ENABLED == 'true'
+    if: vars.DEPENDENCY_REVIEW_ENABLED == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

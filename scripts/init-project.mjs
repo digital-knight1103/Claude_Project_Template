@@ -16,6 +16,23 @@ const TEMPLATE_URL = 'https://github.com/digital-knight1103/Claude_Project_Templ
  * @typedef {{ nazwa: string, tytul: string, repo: string, wlasciciel: string, email?: string | undefined }} ProjectOptions
  */
 
+/** Szerokość kolumny ścieżek w CODEOWNERS (wyrównanie jak w szablonie). */
+const CODEOWNERS_PATH_WIDTH = 26;
+
+/**
+ * Prosta walidacja adresu e-mail bez wyrażeń regularnych (brak ryzyka ReDoS):
+ * jedna małpa, niepusta część lokalna, domena z kropką, bez spacji i backticków.
+ * @param {string} value
+ */
+function isEmail(value) {
+  if (value.length > 254 || /[\s`]/.test(value)) return false;
+  const at = value.indexOf('@');
+  if (at < 1 || at !== value.lastIndexOf('@')) return false;
+  const domain = value.slice(at + 1);
+  const dot = domain.lastIndexOf('.');
+  return dot > 0 && dot < domain.length - 1;
+}
+
 /**
  * @param {Partial<ProjectOptions>} options
  * @returns {string[]} lista błędów (pusta = poprawne)
@@ -35,7 +52,7 @@ export function validateOptions(options) {
   if (!/^@[\w.-]+$/.test(owner) && !/^@[\w.-]+\/[\w.-]+$/.test(owner)) {
     errors.push('--wlasciciel: @login albo @organizacja/zespol (np. @twoja-firma/zespol-wnioski)');
   }
-  if (options.email !== undefined && !/^[^\s@`]+@[^\s@`]+\.[^\s@`]+$/.test(options.email)) {
+  if (options.email !== undefined && !isEmail(options.email)) {
     errors.push('--email: adres zespołu bezpieczeństwa (np. security@twoja-firma.pl)');
   }
   return errors;
@@ -54,7 +71,7 @@ function changes(o) {
       .map((line) =>
         line.startsWith('#') || line.trim() === ''
           ? line
-          : line.replace(/^(\S+\s+).*$/, `$1${o.wlasciciel}`),
+          : `${(line.trim().split(/\s+/, 1)[0] ?? '').padEnd(CODEOWNERS_PATH_WIDTH)}${o.wlasciciel}`,
       )
       .join('\n');
 

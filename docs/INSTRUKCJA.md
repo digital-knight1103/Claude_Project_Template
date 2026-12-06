@@ -150,20 +150,30 @@ Czas: około 30 minut + konfiguracja Azure (rozdział 10). Robi to lider technic
    pnpm install
    ```
 3. **Nadaj projektowi tożsamość** — jedna komenda zmienia nazwę we wszystkich miejscach (pakiet, tytuł w przeglądarce, nagłówek aplikacji, Azure, CODEOWNERS, README, SECURITY.md):
+
    ```bash
    pnpm init:project --nazwa wnioski --tytul "Wnioski urlopowe" \
      --repo twoja-firma/wnioski --wlasciciel @twoja-firma/zespol-wnioski --email security@twoja-firma.pl
    ```
+
    | Parametr       | Co to                              | Zasady                              |
    | -------------- | ---------------------------------- | ----------------------------------- |
    | `--nazwa`      | techniczna nazwa (zasoby Azure)    | 2–12 znaków, małe litery i cyfry    |
    | `--tytul`      | nazwa widoczna dla użytkowników    | do 60 znaków                        |
    | `--repo`       | repozytorium na GitHubie           | `organizacja/nazwa`                 |
    | `--wlasciciel` | kto zatwierdza zmiany (CODEOWNERS) | `@login` albo `@organizacja/zespol` |
-   | `--email`      | adres do zgłaszania podatności     | opcjonalny                          |
+   | `--email`      | adres do zgłaszania podatności     | **wymagany**, patrz niżej           |
+
+   **Adres bezpieczeństwa jest obowiązkowy.** Na ten adres ludzie z zewnątrz zgłaszają znalezione podatności (`SECURITY.md`), a NIS2 wymaga, żeby taki kanał istniał i był ktoś, kto go czyta. Użyj skrzynki zespołowej (np. `security@twoja-firma.pl`), nie prywatnej — przetrwa zmianę osób. Nie masz takiej skrzynki? Poproś dział IT lub bezpieczeństwa o jej założenie, zanim projekt trafi na produkcję.
+
 4. **Uzupełnij kontakty** w [`docs/runbooks/incydent.md`](runbooks/incydent.md), zrób commit i push.
-5. **Skonfiguruj GitHuba** (administrator): `scripts/setup-github.sh twoja-firma/wnioski`.
-   Jesteś w repo sam? `APPROVALS=0 scripts/setup-github.sh …` — inaczej nie zatwierdzisz własnego PR. Szczegóły: [`docs/setup/github.md`](setup/github.md).
+5. **Skonfiguruj GitHuba** (administrator). Na swoim komputerze, w terminalu, w katalogu sklonowanego projektu:
+   ```bash
+   gh auth login                                   # raz: logowanie do GitHuba (wymaga GitHub CLI)
+   scripts/setup-github.sh twoja-firma/wnioski     # Windows: uruchom w Git Bash albo WSL
+   ```
+   Jesteś w repo sam? `APPROVALS=0 scripts/setup-github.sh …` — inaczej nie zatwierdzisz własnego PR.
+   Potem ręcznie w przeglądarce: **Settings → Advanced Security → Dependency graph → Enable** i zmienna `DEPENDENCY_REVIEW_ENABLED=true`. Szczegóły: [`docs/setup/github.md`](setup/github.md).
 6. **Azure i Entra ID**: rozdział 10.
 7. **Pierwsza sesja Claude**: zostaw przykład „notatki” jako wzorzec do czasu, aż zbudujesz pierwszą własną funkcję. Potem usuń go:
    - poproś Claude: _„Usuń przykładową funkcję notatki: kontrakt w packages/shared, trasy i serwis w backendzie, ekran we frontendzie i ich testy. Zostaw konfigurację, zdrowie i logowanie.”_

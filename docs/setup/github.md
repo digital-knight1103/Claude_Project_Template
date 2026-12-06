@@ -2,10 +2,17 @@
 
 ## 1. Skrypt
 
+Uruchamiasz na swoim komputerze, w terminalu, w katalogu sklonowanego repozytorium. Potrzebujesz
+[GitHub CLI](https://cli.github.com) (`gh`) i Node.js, a na Windows — Git Bash albo WSL (to skrypt bash).
+
 ```bash
-gh auth login
+cd sciezka/do/repozytorium
+gh auth login                                  # raz: zaloguj się kontem z prawami admina do repo
 scripts/setup-github.sh twoja-firma/twoje-repo
 ```
+
+Przeniesienie repozytorium (np. z konta prywatnego do organizacji firmy) = uruchom skrypt ponownie dla nowego adresu.
+Ruleset i ustawienia bezpieczeństwa nie zawsze przechodzą razem z repozytorium.
 
 Jesteś w repozytorium jedyną osobą? Uruchom `APPROVALS=0 scripts/setup-github.sh …` — GitHub nie pozwala zatwierdzić
 własnego PR, więc z wymaganą akceptacją nie zrobisz merge. PR i zielone CI nadal są wymagane. Gdy dojdzie druga osoba,
@@ -17,6 +24,9 @@ prywatne zgłaszanie podatności, ruleset dla `main` (z `.github/rulesets/main.j
 ## 2. Ręcznie
 
 - [ ] **Settings → General → Template repository** — jeśli z tego repo mają powstawać kolejne projekty.
+- [ ] **Settings → Advanced Security → Dependency graph → Enable**, potem zmienna repo `DEPENDENCY_REVIEW_ENABLED=true`
+      (Settings → Secrets and variables → Actions → Variables). Bez tego workflow „Dependency review” jest pomijany.
+- [ ] **Adres bezpieczeństwa w `SECURITY.md`** — ustawia go `pnpm init:project --email …` (parametr wymagany).
 - [ ] **`.github/CODEOWNERS`** — ustawia go `pnpm init:project --wlasciciel …`. W organizacji użyj zespołów (przykłady w komentarzu pliku).
 - [ ] **Settings → Environments → production → Required reviewers** — min. 1 osoba (zatwierdza wdrożenie na produkcję).
 - [ ] **Settings → Environments → production → Deployment branches** — tylko `main`.

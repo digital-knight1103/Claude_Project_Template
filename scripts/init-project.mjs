@@ -13,7 +13,7 @@ import { parseArgs } from 'node:util';
 const TEMPLATE_URL = 'https://github.com/digital-knight1103/Claude_Project_Template';
 
 /**
- * @typedef {{ nazwa: string, tytul: string, repo: string, wlasciciel: string, email?: string | undefined }} ProjectOptions
+ * @typedef {{ nazwa: string, tytul: string, repo: string, wlasciciel: string, email: string }} ProjectOptions
  */
 
 /** Szerokość kolumny ścieżek w CODEOWNERS (wyrównanie jak w szablonie). */
@@ -52,7 +52,7 @@ export function validateOptions(options) {
   if (!/^@[\w.-]+$/.test(owner) && !/^@[\w.-]+\/[\w.-]+$/.test(owner)) {
     errors.push('--wlasciciel: @login albo @organizacja/zespol (np. @twoja-firma/zespol-wnioski)');
   }
-  if (options.email !== undefined && !isEmail(options.email)) {
+  if (options.email === undefined || !isEmail(options.email)) {
     errors.push('--email: adres zespołu bezpieczeństwa (np. security@twoja-firma.pl)');
   }
   return errors;
@@ -86,7 +86,7 @@ function changes(o) {
     return lines.join('\n');
   };
 
-  const list = [
+  return [
     {
       file: 'package.json',
       apply: (/** @type {string} */ t) => t.replace(/"name": "[^"]*"/, `"name": "${o.nazwa}"`),
@@ -115,17 +115,12 @@ function changes(o) {
         t.replace(/github\.com\/[\w.-]+\/[\w.-]+\/security/, `github.com/${o.repo}/security`),
     },
     { file: 'README.md', apply: readmeTitle },
-  ];
-
-  if (o.email !== undefined) {
-    const email = o.email;
-    list.push({
+    {
       file: 'SECURITY.md',
       apply: (/** @type {string} */ t) =>
-        t.replace(/(zespołu bezpieczeństwa: )`[^`]+`[^\n]*/, `$1\`${email}\`.`),
-    });
-  }
-  return list;
+        t.replace(/(zespołu bezpieczeństwa: )`[^`]+`[^\n]*/, `$1\`${o.email}\`.`),
+    },
+  ];
 }
 
 /**
